@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 interface Product {
   id: string;
@@ -24,6 +26,146 @@ interface ProductShowcaseProps {
   reversed?: boolean;
 }
 
+function ProductCard({
+  product,
+  index,
+  reversed,
+}: {
+  product: Product;
+  index: number;
+  reversed: boolean;
+}) {
+  const cardRef = useRef(null);
+  const isInView = useInView(cardRef, { once: true, margin: "-100px" });
+  const isEven = index % 2 === 0;
+  const shouldReverse = reversed ? !isEven : isEven;
+
+  return (
+    <motion.article
+      ref={cardRef}
+      initial={{ opacity: 0, y: 60 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.8, delay: index * 0.15, ease: [0.33, 1, 0.68, 1] }}
+      className="group"
+    >
+      <div
+        className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center`}
+      >
+        {/* Product Image */}
+        <div
+          className={`lg:col-span-6 ${
+            shouldReverse ? "lg:order-2" : "lg:order-1"
+          }`}
+        >
+          <Link href={`/products/${product.id}`} className="block">
+            <div className="relative aspect-square bg-[#F5F5F3] rounded-lg overflow-hidden">
+              {/* Image with clip reveal */}
+              <motion.div
+                initial={{ clipPath: "inset(0 0 100% 0)" }}
+                animate={isInView ? { clipPath: "inset(0 0 0% 0)" } : {}}
+                transition={{
+                  duration: 1,
+                  delay: index * 0.15 + 0.2,
+                  ease: [0.65, 0, 0.35, 1],
+                }}
+                className="absolute inset-0"
+              >
+                <Image
+                  src={product.image}
+                  alt={product.name}
+                  fill
+                  className="object-contain p-8 transition-transform duration-700 group-hover:scale-105"
+                />
+              </motion.div>
+
+              {/* Price Tag */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.6, delay: index * 0.15 + 0.6 }}
+                className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-sm rounded-md px-4 py-2 shadow-sm border border-[#E8E8E8]"
+              >
+                <p className="text-xs text-[#6B6B6B] mb-0.5">Starting at</p>
+                <p className="font-medium text-[#1A1A1A]">{product.price}</p>
+              </motion.div>
+
+              {/* Hover overlay */}
+              <div className="absolute inset-0 bg-[#1B4D3E]/0 group-hover:bg-[#1B4D3E]/5 transition-colors duration-500" />
+            </div>
+          </Link>
+        </div>
+
+        {/* Product Info */}
+        <div
+          className={`lg:col-span-6 ${
+            shouldReverse ? "lg:order-1 lg:pr-8" : "lg:order-2 lg:pl-8"
+          }`}
+        >
+          {/* Product Label */}
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: index * 0.15 + 0.3 }}
+            className="label mb-4"
+          >
+            {product.tagline}
+          </motion.p>
+
+          {/* Product Name */}
+          <motion.h3
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: index * 0.15 + 0.4 }}
+            className="text-2xl md:text-3xl font-[family-name:var(--font-display)] text-[#1A1A1A] mb-4"
+          >
+            {product.name}
+          </motion.h3>
+
+          {/* Description */}
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: index * 0.15 + 0.5 }}
+            className="text-[#6B6B6B] mb-8 leading-relaxed"
+          >
+            {product.description}
+          </motion.p>
+
+          {/* Specs Grid */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: index * 0.15 + 0.6 }}
+            className="grid grid-cols-2 gap-4 mb-8"
+          >
+            {product.specs.map((spec, i) => (
+              <div key={i} className="flex items-center gap-3">
+                <div className="w-1.5 h-1.5 rounded-full bg-[#1B4D3E]" />
+                <span className="text-sm text-[#6B6B6B]">{spec}</span>
+              </div>
+            ))}
+          </motion.div>
+
+          {/* CTA Link */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: index * 0.15 + 0.7 }}
+          >
+            <Link
+              href={`/products/${product.id}`}
+              className="link-underline text-[#1B4D3E] font-medium text-sm inline-flex items-center gap-2"
+            >
+              View Details
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </motion.div>
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
 export function ProductShowcase({
   id,
   environment,
@@ -33,177 +175,179 @@ export function ProductShowcase({
   products,
   reversed = false,
 }: ProductShowcaseProps) {
-  const [visible, setVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
+  const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-        }
-      },
-      { threshold: 0.1 }
-    );
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
+  const heroImageY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
 
   return (
     <section
       id={id}
       ref={sectionRef}
-      className={`py-24 md:py-32 ${reversed ? "bg-bg-light-subtle" : "bg-bg-light"}`}
+      className={`py-24 md:py-32 ${
+        reversed ? "bg-white" : "bg-[#FAFAFA]"
+      }`}
     >
-      <div className="max-w-[1800px] mx-auto px-6 lg:px-12">
-        {/* Environment Header */}
+      <div className="container-editorial">
+        {/* Section Header */}
         <div
-          className={`grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 mb-20 transition-all duration-700 ${
-            visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}
+          className={`grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 mb-20`}
         >
           {/* Hero Image */}
           <div
-            className={`relative aspect-[4/3] rounded-2xl overflow-hidden ${
-              reversed ? "lg:order-2" : ""
+            className={`lg:col-span-7 ${
+              reversed ? "lg:order-2" : "lg:order-1"
             }`}
           >
-            <Image
-              src={heroImage}
-              alt={environment}
-              fill
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-            <div className="absolute bottom-8 left-8">
-              <p className="text-xs text-white/60 tracking-widest uppercase mb-2">
-                {environment}
-              </p>
-            </div>
+            <motion.div
+              initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+              animate={
+                isInView
+                  ? { opacity: 1, clipPath: "inset(0 0 0% 0)" }
+                  : {}
+              }
+              transition={{ duration: 1.2, ease: [0.65, 0, 0.35, 1] }}
+              className="relative aspect-[4/3] rounded-lg overflow-hidden"
+            >
+              <motion.div style={{ y: heroImageY }} className="absolute inset-0">
+                <Image
+                  src={heroImage}
+                  alt={environment}
+                  fill
+                  className="object-cover"
+                />
+              </motion.div>
+              {/* Gradient overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1A1A1A]/60 via-transparent to-transparent" />
+
+              {/* Environment Label */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.6, delay: 0.8 }}
+                className="absolute bottom-6 left-6"
+              >
+                <span className="inline-block px-4 py-2 bg-white/95 backdrop-blur-sm rounded-md text-sm font-medium text-[#1A1A1A]">
+                  {environment}
+                </span>
+              </motion.div>
+            </motion.div>
           </div>
 
           {/* Text Content */}
           <div
-            className={`flex flex-col justify-center ${
-              reversed ? "lg:order-1" : ""
+            className={`lg:col-span-5 flex flex-col justify-center ${
+              reversed ? "lg:order-1" : "lg:order-2"
             }`}
           >
-            <p className="text-sm text-gold font-medium tracking-widest uppercase mb-4">
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="label mb-6"
+            >
               {environment} Solutions
-            </p>
-            <h2 className="font-[family-name:var(--font-display)] text-text-main mb-6">
+            </motion.p>
+
+            <motion.h2
+              initial={{ opacity: 0, y: 30 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="mb-6"
+            >
               {headline}
-            </h2>
-            <p className="text-lg text-text-muted leading-relaxed">
+            </motion.h2>
+
+            <motion.div
+              initial={{ width: 0 }}
+              animate={isInView ? { width: 48 } : {}}
+              transition={{ duration: 0.6, delay: 0.5 }}
+              className="h-[2px] bg-[#1B4D3E] mb-6"
+            />
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.6 }}
+              className="text-lg text-[#6B6B6B] leading-relaxed mb-8"
+            >
               {description}
-            </p>
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.7 }}
+            >
+              <Link
+                href={`#${id}`}
+                className="btn-outline inline-flex items-center gap-2"
+              >
+                Browse {environment}
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </motion.div>
           </div>
         </div>
 
+        {/* Product Divider */}
+        <motion.div
+          initial={{ width: 0 }}
+          animate={isInView ? { width: "100%" } : {}}
+          transition={{ duration: 1, delay: 0.8 }}
+          className="h-[1px] bg-[#E8E8E8] mb-20"
+        />
+
         {/* Products */}
-        <div className="space-y-20">
+        <div className="space-y-24">
           {products.map((product, index) => (
-            <div
-              key={product.id}
-              className={`grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center transition-all duration-700 ${
-                visible
-                  ? "opacity-100 translate-y-0"
-                  : "opacity-0 translate-y-8"
-              }`}
-              style={{ transitionDelay: `${200 + index * 150}ms` }}
-            >
-              {/* Product Image */}
-              <div
-                className={`relative bg-gradient-to-br from-gray-100 to-gray-50 rounded-2xl p-12 aspect-square flex items-center justify-center group ${
-                  index % 2 === 1 ? "lg:order-2" : ""
-                }`}
-              >
-                <div className="relative w-full h-full">
-                  <Image
-                    src={product.image}
-                    alt={product.name}
-                    fill
-                    className="object-contain transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-              </div>
-
-              {/* Product Details */}
-              <div className={index % 2 === 1 ? "lg:order-1" : ""}>
-                <div className="flex items-start justify-between mb-4">
-                  <h3 className="text-2xl md:text-3xl font-[family-name:var(--font-display)] text-text-main">
-                    {product.name}
-                  </h3>
-                  <span className="text-gold font-semibold text-lg">
-                    {product.price}
-                  </span>
-                </div>
-
-                <p className="text-text-muted mb-6">{product.tagline}</p>
-
-                <p className="text-text-muted/80 text-sm mb-8 leading-relaxed">
-                  {product.description}
-                </p>
-
-                {/* Specs */}
-                <ul className="space-y-3 mb-8">
-                  {product.specs.map((spec, i) => (
-                    <li
-                      key={i}
-                      className="flex items-center gap-3 text-sm text-text-muted"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-gold" />
-                      <span className="spec-list">{spec}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <a
-                  href="#"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-text-main hover:text-gold transition-colors group"
-                >
-                  View Specifications
-                  <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
-                </a>
-              </div>
+            <div key={product.id}>
+              <ProductCard product={product} index={index} reversed={reversed} />
+              {index < products.length - 1 && (
+                <div className="h-[1px] bg-[#E8E8E8] mt-24" />
+              )}
             </div>
           ))}
         </div>
 
-        {/* Environment CTA */}
-        <div
-          className={`mt-20 p-12 bg-bg-dark rounded-2xl flex flex-col md:flex-row items-center justify-between gap-8 transition-all duration-700 ${
-            visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}
-          style={{ transitionDelay: "600ms" }}
+        {/* Section CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 1 }}
+          className="mt-24 pt-12 border-t border-[#E8E8E8]"
         >
-          <div>
-            <h3 className="text-xl md:text-2xl font-[family-name:var(--font-display)] text-white mb-2">
-              Ready to equip your {environment.toLowerCase()}?
-            </h3>
-            <p className="text-white/60">
-              Get a custom proposal tailored to your needs.
-            </p>
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div>
+              <h3 className="text-xl font-[family-name:var(--font-display)] text-[#1A1A1A] mb-2">
+                Need help choosing for your {environment.toLowerCase()}?
+              </h3>
+              <p className="text-[#6B6B6B]">
+                Our specialists can create a custom solution for your space.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <Link
+                href="/contact"
+                className="btn-primary"
+              >
+                Request Quote
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href={`/#${id}`}
+                className="btn-outline"
+              >
+                View All {environment}
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-4">
-            <a
-              href="#contact"
-              className="inline-flex items-center gap-2 bg-gold text-bg-dark px-6 py-3 rounded-full font-semibold text-sm hover:bg-gold-hover transition-colors"
-            >
-              Request Catalog
-            </a>
-            <a
-              href="#contact"
-              className="inline-flex items-center gap-2 bg-transparent border border-white/20 text-white px-6 py-3 rounded-full font-semibold text-sm hover:bg-white/5 transition-colors"
-            >
-              Speak to Specialist
-            </a>
-          </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

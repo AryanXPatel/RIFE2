@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import Image from "next/image";
-import { ArrowRight, Bot, Scan, MessageSquare } from "lucide-react";
+import Link from "next/link";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, Bot, Scan, MessageSquare, Sparkles } from "lucide-react";
 
 interface InnovationProduct {
   id: string;
   name: string;
   tagline: string;
   description: string;
+  price: string;
   useCases: string[];
   image: string;
   icon: React.ReactNode;
@@ -16,190 +19,233 @@ interface InnovationProduct {
 
 const innovationProducts: InnovationProduct[] = [
   {
-    id: "ai-avatar",
-    name: "AI Avatar Kiosk",
-    tagline: "24/7 concierge. Zero wait times. Infinite patience.",
+    id: "bellabot",
+    name: "BellaBot Delivery Robot",
+    tagline: "AI-powered hospitality service",
+    price: "₹7,90,000",
     description:
-      "Our AI-powered digital assistant handles inquiries, provides directions, and delivers personalized assistance around the clock.",
-    useCases: ["Hotels", "Hospitals", "Corporate Lobbies", "Airports"],
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuB6Q7pKoUzZJnojXjEjEsAMkGmvnH-KtLbExtdHfA3yo-SmhZwjR7xBOFTMijF3juIFhB6gNR1Kwdhq3vv8Qt0xkoCJvuFc6EBcShp6kWHrtKGsBezG7ZBcYARM5U9OmWULJ18GDBTXOcxU0M4NE3oUuGa3dDX-gN1_XD1zvIRnT_Ys9mCJ41aVAuyy5MnXvtWNM7t8s0OkA_Aj4ONCTGfzEHt1FzQy3fTnXMDZs-B9u6B-ZRwqP2MUAJ0k5mR86vFV8vs_JsYYDg",
-    icon: <MessageSquare className="size-6" />,
+      "Premium delivery robot for hotels and restaurants. Autonomous navigation with AI-powered guest interaction for exceptional service experience.",
+    useCases: ["Hotels", "Restaurants", "Hospitals", "Corporate"],
+    image: "https://www.rifeindia.com/cdn/shop/files/Bella-1_300x_crop_center.jpg",
+    icon: <Bot className="w-5 h-5" />,
   },
   {
-    id: "service-robot",
-    name: "Service Robot",
-    tagline: "Autonomous delivery. Silent. Reliable.",
+    id: "kettybot",
+    name: "KettyBot Reception Robot",
+    tagline: "Delivery meets advertising",
+    price: "₹6,90,000",
     description:
-      "Navigate complex environments with precision. From medication delivery in hospitals to room service in hotels.",
-    useCases: ["Healthcare", "Hospitality", "Warehouses", "Retail"],
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuB6Q7pKoUzZJnojXjEjEsAMkGmvnH-KtLbExtdHfA3yo-SmhZwjR7xBOFTMijF3juIFhB6gNR1Kwdhq3vv8Qt0xkoCJvuFc6EBcShp6kWHrtKGsBezG7ZBcYARM5U9OmWULJ18GDBTXOcxU0M4NE3oUuGa3dDX-gN1_XD1zvIRnT_Ys9mCJ41aVAuyy5MnXvtWNM7t8s0OkA_Aj4ONCTGfzEHt1FzQy3fTnXMDZs-B9u6B-ZRwqP2MUAJ0k5mR86vFV8vs_JsYYDg",
-    icon: <Bot className="size-6" />,
+      "Delivery and reception robot with integrated advertising display. Perfect for restaurants, hotels, and retail environments.",
+    useCases: ["Retail", "Hospitality", "Events", "Corporate"],
+    image: "https://www.rifeindia.com/cdn/shop/files/Ketty-1_300x_crop_center.jpg",
+    icon: <MessageSquare className="w-5 h-5" />,
   },
   {
-    id: "facial-recognition",
-    name: "Smart Access Cabinet",
-    tagline: "Secure access. No contact. No compromise.",
+    id: "temi",
+    name: "Temi Telepresence Robot",
+    tagline: "Bridge distances virtually",
+    price: "₹8,90,000",
     description:
-      "Advanced facial recognition technology for secure, contactless access to sensitive equipment and supplies.",
-    useCases: ["Offices", "Healthcare", "Data Centers", "Schools"],
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDx46gTnEDqxF6Ksk-kHYIBMkkP13m5ai0V8qy_irhz-1ApdviC5vn5P_4_CfMOuiJYMDXbjh48p4UvXWNUf226WCH9tLFCuYJSzVHWRdDT-mJfQFef9kxuq9883vimi0TNgz-JTwtvVvxno-LjgoCZJ75hEB0uaRSJ8-LlKnxCCqO7jNRYAJb_YE-S_qdqdiZQwZkts1l9kN69Ll39hpgPpHZKNEfdTK4TvfVwtWu7d55ey7zwFVy1P_7N6P7t7cfRMyE2XrKAiw",
-    icon: <Scan className="size-6" />,
+      "AI-powered telepresence robot for virtual interaction in workplaces and hospitals. Autonomous navigation with high-quality video conferencing.",
+    useCases: ["Healthcare", "Corporate", "Education", "Remote"],
+    image: "https://www.rifeindia.com/cdn/shop/files/TemiTelepresenceRobot-1_300x_crop_center.jpg",
+    icon: <Scan className="w-5 h-5" />,
   },
 ];
 
 export function InnovationSpotlight() {
-  const [visible, setVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
+  const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-        }
-      },
-      { threshold: 0.1 }
-    );
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
+  const backgroundY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
 
   return (
     <section
       id="innovation"
       ref={sectionRef}
-      className="dark-section relative py-24 md:py-32 overflow-hidden"
+      className="relative bg-[#F5F5F3] py-24 md:py-32 overflow-hidden"
     >
-      {/* Background effects */}
-      <div className="absolute inset-0">
-        <div
-          className="absolute inset-0 opacity-30"
-          style={{
-            background: `
-              radial-gradient(ellipse 50% 50% at 50% 0%, rgba(201, 168, 108, 0.1) 0%, transparent 50%),
-              radial-gradient(ellipse 80% 50% at 100% 50%, rgba(201, 168, 108, 0.05) 0%, transparent 50%)
-            `,
-          }}
-        />
-        <div className="grain-overlay absolute inset-0" />
+      {/* Background Pattern */}
+      <div className="absolute inset-0 overflow-hidden">
+        <motion.div
+          style={{ y: backgroundY }}
+          className="absolute -top-1/2 left-0 w-full h-[200%] opacity-[0.03]"
+        >
+          <div
+            className="w-full h-full"
+            style={{
+              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231B4D3E' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+            }}
+          />
+        </motion.div>
       </div>
 
-      <div className="relative z-10 max-w-[1800px] mx-auto px-6 lg:px-12">
+      <div className="container-editorial relative z-10">
         {/* Section Header */}
-        <div
-          className={`text-center mb-20 transition-all duration-700 ${
-            visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}
-        >
-          <p className="text-sm text-gold font-medium tracking-widest uppercase mb-4">
-            Innovation
-          </p>
-          <h2 className="font-[family-name:var(--font-display)] text-white mb-6">
-            Beyond Infrastructure.
-          </h2>
-          <p className="text-xl text-white/60 max-w-2xl mx-auto">
-            Introducing RIFE Intelligence — where precision engineering meets
-            artificial intelligence.
-          </p>
+        <div className="mb-20">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6 }}
+            className="flex items-center gap-2 mb-4"
+          >
+            <Sparkles className="w-4 h-4 text-[#1B4D3E]" />
+            <span className="label">Innovation</span>
+          </motion.div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-end">
+            <motion.h2
+              initial={{ opacity: 0, y: 30 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.8, delay: 0.1 }}
+            >
+              Beyond
+              <br />
+              Infrastructure.
+            </motion.h2>
+
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="lg:ml-auto max-w-md"
+            >
+              <p className="text-lg text-[#6B6B6B] mb-4">
+                Introducing RIFE Intelligence — where precision engineering
+                meets artificial intelligence.
+              </p>
+              <Link
+                href="/contact"
+                className="link-underline text-[#1B4D3E] font-medium text-sm inline-flex items-center gap-2"
+              >
+                Schedule a Demo
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </motion.div>
+          </div>
+
+          {/* Divider */}
+          <motion.div
+            initial={{ width: 0 }}
+            animate={isInView ? { width: "100%" } : {}}
+            transition={{ duration: 1, delay: 0.4 }}
+            className="h-[1px] bg-[#E8E8E8] mt-12"
+          />
         </div>
 
-        {/* Innovation Products */}
-        <div className="space-y-32">
+        {/* Innovation Products Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
           {innovationProducts.map((product, index) => (
-            <div
+            <motion.article
               key={product.id}
-              className={`grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center transition-all duration-700 ${
-                visible
-                  ? "opacity-100 translate-y-0"
-                  : "opacity-0 translate-y-8"
-              }`}
-              style={{ transitionDelay: `${200 + index * 150}ms` }}
+              initial={{ opacity: 0, y: 60 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{
+                duration: 0.8,
+                delay: 0.3 + index * 0.15,
+                ease: [0.33, 1, 0.68, 1],
+              }}
+              className="group"
             >
-              {/* Product Image */}
-              <div
-                className={`relative ${index % 2 === 1 ? "lg:order-2" : ""}`}
-              >
-                <div className="relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-[#1a1a1a] to-[#0a0a0a] p-8">
-                  {/* Glow effect */}
-                  <div
-                    className="absolute inset-0 opacity-50"
-                    style={{
-                      background: `radial-gradient(circle at 50% 50%, rgba(201, 168, 108, 0.15) 0%, transparent 60%)`,
+              <Link href={`/products/${product.id}`}>
+                {/* Product Image */}
+                <div className="relative aspect-[4/5] bg-white rounded-lg overflow-hidden mb-6">
+                  <motion.div
+                    initial={{ clipPath: "inset(100% 0 0 0)" }}
+                    animate={
+                      isInView ? { clipPath: "inset(0% 0 0 0)" } : {}
+                    }
+                    transition={{
+                      duration: 1,
+                      delay: 0.5 + index * 0.15,
+                      ease: [0.65, 0, 0.35, 1],
                     }}
-                  />
-                  <div className="relative w-full h-full">
+                    className="absolute inset-0"
+                  >
                     <Image
                       src={product.image}
                       alt={product.name}
                       fill
-                      className="object-contain"
+                      className="object-contain p-8 transition-transform duration-700 group-hover:scale-105"
                     />
-                  </div>
-                </div>
-                {/* Icon badge */}
-                <div className="absolute -top-4 -right-4 w-16 h-16 bg-gold rounded-2xl flex items-center justify-center text-bg-dark shadow-lg shadow-gold/20">
-                  {product.icon}
-                </div>
-              </div>
+                  </motion.div>
 
-              {/* Product Details */}
-              <div className={index % 2 === 1 ? "lg:order-1" : ""}>
-                <h3 className="text-3xl md:text-4xl font-[family-name:var(--font-display)] text-white mb-4">
-                  {product.name}
-                </h3>
-                <p className="text-xl text-gold mb-6">{product.tagline}</p>
-                <p className="text-white/60 text-lg leading-relaxed mb-8">
-                  {product.description}
-                </p>
+                  {/* Icon Badge */}
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={isInView ? { opacity: 1, scale: 1 } : {}}
+                    transition={{ duration: 0.5, delay: 0.8 + index * 0.15 }}
+                    className="absolute top-4 right-4 w-10 h-10 bg-[#1B4D3E] rounded-lg flex items-center justify-center text-white shadow-lg"
+                  >
+                    {product.icon}
+                  </motion.div>
 
-                {/* Use Cases */}
-                <div className="mb-8">
-                  <p className="text-xs text-white/40 uppercase tracking-widest mb-4">
-                    Applications
+                  {/* Hover Overlay */}
+                  <div className="absolute inset-0 bg-[#1B4D3E]/0 group-hover:bg-[#1B4D3E]/5 transition-colors duration-500" />
+                </div>
+
+                {/* Product Info */}
+                <div>
+                  <p className="label mb-2">{product.tagline}</p>
+                  <h3 className="text-xl md:text-2xl font-[family-name:var(--font-display)] text-[#1A1A1A] mb-2 group-hover:text-[#1B4D3E] transition-colors">
+                    {product.name}
+                  </h3>
+                  <p className="text-[#6B6B6B] text-sm mb-4 line-clamp-2">
+                    {product.description}
                   </p>
-                  <div className="flex flex-wrap gap-3">
-                    {product.useCases.map((useCase) => (
+
+                  {/* Use Cases */}
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {product.useCases.slice(0, 3).map((useCase) => (
                       <span
                         key={useCase}
-                        className="px-4 py-2 bg-white/5 border border-white/10 rounded-full text-sm text-white/80"
+                        className="px-3 py-1 bg-white border border-[#E8E8E8] rounded-full text-xs text-[#6B6B6B]"
                       >
                         {useCase}
                       </span>
                     ))}
                   </div>
-                </div>
 
-                <a
-                  href="#contact"
-                  className="inline-flex items-center gap-2 text-gold font-medium hover:gap-3 transition-all group"
-                >
-                  Request Demo
-                  <ArrowRight className="size-4" />
-                </a>
-              </div>
-            </div>
+                  {/* Price & CTA */}
+                  <div className="flex items-center justify-between pt-4 border-t border-[#E8E8E8]">
+                    <span className="font-medium text-[#1A1A1A]">
+                      {product.price}
+                    </span>
+                    <span className="text-[#1B4D3E] font-medium text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
+                      Learn More
+                      <ArrowRight className="w-4 h-4" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            </motion.article>
           ))}
         </div>
 
-        {/* Innovation CTA */}
-        <div
-          className={`mt-32 text-center transition-all duration-700 ${
-            visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}
-          style={{ transitionDelay: "800ms" }}
+        {/* Bottom CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 1 }}
+          className="mt-20 pt-12 border-t border-[#E8E8E8] text-center"
         >
-          <a
-            href="#contact"
-            className="inline-flex items-center gap-3 bg-gold text-bg-dark px-10 py-5 rounded-full font-semibold text-lg hover:bg-gold-hover transition-colors"
-          >
+          <h3 className="text-2xl font-[family-name:var(--font-display)] text-[#1A1A1A] mb-4">
+            Ready to bring AI to your space?
+          </h3>
+          <p className="text-[#6B6B6B] mb-8 max-w-md mx-auto">
+            Our specialists can help you choose the right solution for your
+            environment and budget.
+          </p>
+          <Link href="/contact" className="btn-primary inline-flex items-center gap-2">
             Schedule Innovation Demo
-            <ArrowRight className="size-5" />
-          </a>
-        </div>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </motion.div>
       </div>
     </section>
   );

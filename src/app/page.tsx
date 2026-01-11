@@ -119,13 +119,13 @@ export default function Home() {
       <Header />
 
       <main className="w-full">
-        {/* Hero - Dark, Cinematic with Background Image */}
+        {/* Hero - Editorial Split Layout */}
         <HeroSection />
 
-        {/* Environments Grid - Light */}
+        {/* Environments Grid - Asymmetric Magazine Layout */}
         <EnvironmentsGrid />
 
-        {/* Healthcare Products - Light */}
+        {/* Healthcare Products */}
         <ProductShowcase
           id="healthcare"
           environment="Healthcare"
@@ -135,7 +135,7 @@ export default function Home() {
           products={healthcareProducts}
         />
 
-        {/* Corporate Products - Light Subtle */}
+        {/* Corporate Products */}
         <ProductShowcase
           id="corporate"
           environment="Corporate"
@@ -146,7 +146,7 @@ export default function Home() {
           reversed
         />
 
-        {/* Education Products - Light */}
+        {/* Education Products */}
         <ProductShowcase
           id="education"
           environment="Education"
@@ -156,7 +156,7 @@ export default function Home() {
           products={educationProducts}
         />
 
-        {/* Hospitality Products - Light Subtle */}
+        {/* Hospitality Products */}
         <ProductShowcase
           id="hospitality"
           environment="Hospitality"
@@ -167,17 +167,17 @@ export default function Home() {
           reversed
         />
 
-        {/* Innovation Spotlight - Dark, Theatrical */}
+        {/* Innovation Spotlight - AI & Robotics */}
         <InnovationSpotlight />
 
-        {/* Trust Section - Light */}
+        {/* Trust Section - Stats & Story */}
         <TrustSection />
 
-        {/* Final CTA with Contact Form - Dark */}
+        {/* Contact Form */}
         <CTASection />
       </main>
 
-      {/* Footer - Dark */}
+      {/* Footer */}
       <Footer />
     </div>
   );

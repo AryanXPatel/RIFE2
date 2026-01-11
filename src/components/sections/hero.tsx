@@ -1,207 +1,188 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, ArrowDown } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 export function HeroSection() {
   const [loaded, setLoaded] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"]
+  });
+
+  // Parallax effect for the image
+  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
 
   useEffect(() => {
-    setLoaded(true);
+    const timer = setTimeout(() => setLoaded(true), 100);
+    return () => clearTimeout(timer);
   }, []);
 
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.3,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.8,
-        ease: [0.25, 0.4, 0.25, 1] as const,
-      },
-    },
-  };
-
-  const letterVariants = {
-    hidden: { opacity: 0, y: 50 },
-    visible: (i: number) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        delay: i * 0.05,
-        duration: 0.6,
-        ease: [0.25, 0.4, 0.25, 1] as const,
-      },
-    }),
-  };
-
-  const headline1 = "Orchestrating";
-  const headline2 = "Movement.";
-
   return (
-    <section className="relative h-screen w-full flex items-end justify-start overflow-hidden dark-section">
-      {/* Background Image with Overlay */}
-      <div className="absolute inset-0 z-0">
-        {/* Hero Background Image */}
-        <Image
-          src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=1920&q=80"
-          alt="Modern workspace"
-          fill
-          priority
-          className="object-cover"
-          style={{ objectPosition: "center 40%" }}
-        />
+    <section
+      ref={heroRef}
+      className="relative min-h-screen w-full bg-[#FAFAFA] overflow-hidden"
+    >
+      {/* Main Content Grid */}
+      <div className="container-editorial h-screen flex items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full pt-24 lg:pt-0">
 
-        {/* Dark overlay for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A]/95 via-[#0A0A0A]/80 to-[#0A0A0A]/60" />
-
-        {/* Bottom gradient for content area */}
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/90 to-transparent" />
-
-        {/* Animated ambient light effects */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.3 }}
-          transition={{ duration: 2, delay: 0.5 }}
-          className="absolute inset-0"
-          style={{
-            background: `
-              radial-gradient(ellipse 80% 50% at 20% 40%, rgba(201, 168, 108, 0.15) 0%, transparent 50%),
-              radial-gradient(ellipse 60% 40% at 80% 60%, rgba(201, 168, 108, 0.1) 0%, transparent 50%)
-            `,
-          }}
-        />
-
-        {/* Grain overlay for cinematic texture */}
-        <div className="grain-overlay absolute inset-0" />
-      </div>
-
-      {/* Content */}
-      <div className="relative z-10 w-full max-w-[1800px] mx-auto px-6 lg:px-12 pb-24 md:pb-32">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate={loaded ? "visible" : "hidden"}
-        >
-          {/* Headline with letter animation */}
-          <h1 className="font-[family-name:var(--font-display)] font-medium tracking-tight text-white leading-[0.95] mb-8">
-            <span className="block overflow-hidden">
-              {headline1.split("").map((letter, i) => (
-                <motion.span
-                  key={i}
-                  custom={i}
-                  variants={letterVariants}
-                  initial="hidden"
-                  animate={loaded ? "visible" : "hidden"}
-                  className="inline-block"
-                  style={{ display: letter === " " ? "inline" : "inline-block" }}
-                >
-                  {letter}
-                </motion.span>
-              ))}
-            </span>
-            <span className="block text-white/40 overflow-hidden">
-              {headline2.split("").map((letter, i) => (
-                <motion.span
-                  key={i}
-                  custom={i + headline1.length}
-                  variants={letterVariants}
-                  initial="hidden"
-                  animate={loaded ? "visible" : "hidden"}
-                  className="inline-block"
-                  style={{ display: letter === " " ? "inline" : "inline-block" }}
-                >
-                  {letter}
-                </motion.span>
-              ))}
-            </span>
-          </h1>
-
-          {/* Description */}
-          <motion.p
-            variants={itemVariants}
-            className="text-lg md:text-xl text-white/60 font-light max-w-xl leading-relaxed mb-4"
-          >
-            Precision infrastructure for healthcare, enterprise, and beyond.
-          </motion.p>
-
-          <motion.p
-            variants={itemVariants}
-            className="text-sm text-gold font-medium tracking-wide mb-12"
-          >
-            Since 2001
-          </motion.p>
-
-          {/* CTAs with magnetic hover effect */}
-          <motion.div variants={itemVariants} className="flex flex-wrap gap-4">
-            <motion.a
-              href="#solutions"
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              className="inline-flex items-center gap-3 bg-gold text-[#0A0A0A] px-8 py-4 rounded-full font-semibold text-sm hover:bg-gold-hover transition-colors duration-300"
+          {/* Left: Text Content (40%) */}
+          <div className="lg:col-span-5 z-10">
+            {/* Label */}
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={loaded ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="label mb-6"
             >
-              Explore Solutions
-            </motion.a>
-            <motion.a
-              href="#contact"
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              className="inline-flex items-center gap-3 bg-transparent border border-white/20 text-white px-8 py-4 rounded-full font-semibold text-sm hover:bg-white/5 hover:border-white/40 transition-all duration-300"
+              Since 2001
+            </motion.p>
+
+            {/* Main Headline */}
+            <motion.h1
+              initial={{ opacity: 0 }}
+              animate={loaded ? { opacity: 1 } : {}}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="mb-6"
             >
-              Get Quote
-            </motion.a>
-          </motion.div>
-        </motion.div>
+              <motion.span
+                initial={{ opacity: 0, y: 40 }}
+                animate={loaded ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.8, delay: 0.4 }}
+                className="block"
+              >
+                Orchestrating
+              </motion.span>
+              <motion.span
+                initial={{ opacity: 0, y: 40 }}
+                animate={loaded ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.8, delay: 0.5 }}
+                className="block"
+              >
+                Movement.
+              </motion.span>
+            </motion.h1>
+
+            {/* Divider */}
+            <motion.div
+              initial={{ width: 0 }}
+              animate={loaded ? { width: 48 } : {}}
+              transition={{ duration: 0.6, delay: 0.7 }}
+              className="h-[2px] bg-[#1B4D3E] mb-6"
+            />
+
+            {/* Description */}
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={loaded ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.8 }}
+              className="text-lg text-[#6B6B6B] mb-8 max-w-md"
+            >
+              RIFE crafts precision infrastructure for spaces that demand
+              excellence—from operating theaters to boardrooms.
+            </motion.p>
+
+            {/* CTA Buttons */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={loaded ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.9 }}
+              className="flex flex-wrap gap-4"
+            >
+              <Link
+                href="#environments"
+                className="btn-primary group"
+              >
+                Explore Solutions
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <Link
+                href="/contact"
+                className="btn-outline"
+              >
+                Get in Touch
+              </Link>
+            </motion.div>
+
+            {/* Stats Row */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={loaded ? { opacity: 1 } : {}}
+              transition={{ duration: 0.6, delay: 1.1 }}
+              className="flex gap-12 mt-12 pt-8 border-t border-[#E8E8E8]"
+            >
+              <div>
+                <p className="text-3xl font-[family-name:var(--font-display)] text-[#1A1A1A]">647+</p>
+                <p className="text-sm text-[#6B6B6B]">Products</p>
+              </div>
+              <div>
+                <p className="text-3xl font-[family-name:var(--font-display)] text-[#1A1A1A]">24</p>
+                <p className="text-sm text-[#6B6B6B]">Years</p>
+              </div>
+              <div>
+                <p className="text-3xl font-[family-name:var(--font-display)] text-[#1A1A1A]">500+</p>
+                <p className="text-sm text-[#6B6B6B]">Clients</p>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Right: Product Image (60%) */}
+          <div className="lg:col-span-7 relative">
+            <motion.div
+              initial={{ opacity: 0, clipPath: "inset(100% 0 0 0)" }}
+              animate={loaded ? { opacity: 1, clipPath: "inset(0% 0 0 0)" } : {}}
+              transition={{ duration: 1.2, delay: 0.5, ease: [0.65, 0, 0.35, 1] }}
+              className="relative aspect-[4/5] lg:aspect-[3/4] w-full lg:absolute lg:right-[-15%] lg:top-1/2 lg:-translate-y-1/2 lg:w-[130%]"
+            >
+              <motion.div
+                style={{ y: imageY }}
+                className="relative w-full h-full"
+              >
+                <Image
+                  src="https://www.rifeindia.com/cdn/shop/products/Untitled-1_a67af283-0498-4dd9-b344-b59fae6b3703.jpg"
+                  alt="RIFE Dual Motor Electric Standing Desk"
+                  fill
+                  priority
+                  className="object-contain"
+                  sizes="(max-width: 1024px) 100vw, 60vw"
+                />
+              </motion.div>
+
+              {/* Product Tag */}
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={loaded ? { opacity: 1, x: 0 } : {}}
+                transition={{ duration: 0.6, delay: 1.2 }}
+                className="absolute bottom-8 left-8 bg-white/90 backdrop-blur-sm rounded-lg p-4 shadow-lg border border-[#E8E8E8]"
+              >
+                <p className="text-xs text-[#1B4D3E] font-medium mb-1">Featured</p>
+                <p className="font-medium text-[#1A1A1A]">Dual Motor Standing Desk</p>
+                <p className="text-sm text-[#6B6B6B]">₹29,500</p>
+              </motion.div>
+            </motion.div>
+          </div>
+        </div>
       </div>
 
       {/* Scroll Indicator */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.5, duration: 0.8 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
+        initial={{ opacity: 0 }}
+        animate={loaded ? { opacity: 1 } : {}}
+        transition={{ duration: 0.6, delay: 1.4 }}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
       >
-        <a
-          href="#solutions"
-          className="flex flex-col items-center gap-2 text-white/40 hover:text-white/60 transition-colors"
-        >
-          <span className="text-xs tracking-widest uppercase">Scroll</span>
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <ChevronDown className="size-5" />
-          </motion.div>
-        </a>
+        <span className="text-xs text-[#6B6B6B] tracking-wider uppercase">Scroll</span>
+        <ArrowDown className="w-4 h-4 text-[#6B6B6B] animate-scroll-hint" />
       </motion.div>
 
-      {/* Decorative corner accents */}
-      <motion.div
-        initial={{ opacity: 0, height: 0 }}
-        animate={{ opacity: 1, height: 128 }}
-        transition={{ delay: 1.2, duration: 0.8 }}
-        className="absolute top-1/4 right-12 w-px bg-gradient-to-b from-transparent via-gold/30 to-transparent hidden lg:block"
-      />
-      <motion.div
-        initial={{ opacity: 0, height: 0 }}
-        animate={{ opacity: 1, height: 128 }}
-        transition={{ delay: 1.4, duration: 0.8 }}
-        className="absolute bottom-1/4 left-12 w-px bg-gradient-to-b from-transparent via-white/10 to-transparent hidden lg:block"
-      />
+      {/* Background Accent Shape */}
+      <div className="absolute top-0 right-0 w-1/2 h-full bg-[#F5F5F3] -z-10 hidden lg:block" />
     </section>
   );
 }
